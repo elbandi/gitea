@@ -83,7 +83,6 @@ jobs:
         id: meta
         with:
           images: |-
-            gitea/gitea
             ghcr.io/go-gitea/gitea
           flavor: |
             latest=${{ steps.latest.outputs.latest }}
@@ -102,7 +101,6 @@ jobs:
         id: meta_rootless
         with:
           images: |-
-            gitea/gitea
             ghcr.io/go-gitea/gitea
           # each tag below will have the suffix of -rootless
           flavor: |
@@ -119,11 +117,6 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
           annotations: |
             org.opencontainers.image.authors="maintainers@gitea.io"
-      - name: Login to Docker Hub
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Login to GHCR using PAT
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
