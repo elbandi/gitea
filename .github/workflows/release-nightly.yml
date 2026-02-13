@@ -109,7 +109,7 @@ jobs:
         with:
           context: git
           images: |-
-            ghcr.io/go-gitea/gitea
+            ghcr.io/${{ github.repository_owner }}/gitea
           tags: |
             type=raw,value=${{ steps.clean_name.outputs.branch }}
           annotations: |
@@ -119,7 +119,7 @@ jobs:
         with:
           context: git
           images: |-
-            ghcr.io/go-gitea/gitea
+            ghcr.io/${{ github.repository_owner }}/gitea
           # each tag below will have the suffix of -rootless
           flavor: |
             suffix=-rootless
@@ -142,8 +142,8 @@ jobs:
           sbom: true
           tags: ${{ steps.meta.outputs.tags }}
           annotations: ${{ steps.meta.outputs.annotations }}
-          cache-from: type=registry,ref=ghcr.io/go-gitea/gitea:buildcache-rootful
-          cache-to: type=registry,ref=ghcr.io/go-gitea/gitea:buildcache-rootful,mode=max
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/gitea:buildcache-rootful
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository_owner }}/gitea:buildcache-rootful,mode=max
       - name: build rootless docker image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -154,8 +154,8 @@ jobs:
           file: Dockerfile.rootless
           tags: ${{ steps.meta_rootless.outputs.tags }}
           annotations: ${{ steps.meta_rootless.outputs.annotations }}
-          cache-from: type=registry,ref=ghcr.io/go-gitea/gitea:buildcache-rootless
-          cache-to: type=registry,ref=ghcr.io/go-gitea/gitea:buildcache-rootless,mode=max
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/gitea:buildcache-rootless
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository_owner }}/gitea:buildcache-rootless,mode=max
 
   nightly-snap:
     needs: branches

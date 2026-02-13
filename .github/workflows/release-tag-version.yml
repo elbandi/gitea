@@ -83,7 +83,7 @@ jobs:
         id: meta
         with:
           images: |-
-            ghcr.io/go-gitea/gitea
+            ghcr.io/${{ github.repository_owner }}/gitea
           flavor: |
             latest=${{ steps.latest.outputs.latest }}
           # this will generate tags in the following format:
@@ -101,7 +101,7 @@ jobs:
         id: meta_rootless
         with:
           images: |-
-            ghcr.io/go-gitea/gitea
+            ghcr.io/${{ github.repository_owner }}/gitea
           # each tag below will have the suffix of -rootless
           flavor: |
             latest=${{ steps.latest.outputs.latest }}
