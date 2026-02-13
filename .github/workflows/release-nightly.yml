@@ -40,7 +40,7 @@ jobs:
     strategy:
       matrix:
         branch: ${{ fromJSON(needs.branches.outputs.branches) }}
-    runs-on: namespace-profile-gitea-release-binary
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
@@ -82,7 +82,7 @@ jobs:
     strategy:
       matrix:
         branch: ${{ fromJSON(needs.branches.outputs.branches) }}
-    runs-on: namespace-profile-gitea-release-docker
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write # to publish to ghcr.io
