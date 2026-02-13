@@ -3,8 +3,7 @@ name: release-tag-version
 on:
   push:
     tags:
-      - "v[0-9]*"
-      - "!v[0-9]*-*"
+      - "v[0-9]*-*"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
