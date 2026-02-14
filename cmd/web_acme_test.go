@@ -46,13 +46,13 @@ func TestACMEIssuer(t *testing.T) {
 	t.Cleanup(test.MockVariableValue(&setting.AcmeEABHMAC, ""))
 	t.Cleanup(test.MockVariableValue(&setting.AcmeLiveDirectory, t.TempDir()))
 
-	_, issuer := newACMEConfig(false, false, 0, 0)
+	_, issuer, _ := newACMEConfig(false, false, 0, 0)
 	assert.Equal(t, certmagic.LetsEncryptProductionCA, issuer.CA)
 	assert.Equal(t, certmagic.LetsEncryptStagingCA, issuer.TestCA)
 	assert.Nil(t, issuer.ExternalAccount)
 
 	setting.AcmeURL = certmagic.LetsEncryptProductionCA
-	_, issuer = newACMEConfig(false, false, 0, 0)
+	_, issuer, _ = newACMEConfig(false, false, 0, 0)
 	assert.Equal(t, certmagic.LetsEncryptStagingCA, issuer.TestCA)
 
 	t.Setenv("PEBBLE_VA_ALWAYS_VALID", "1")
@@ -78,13 +78,13 @@ func TestACMEIssuer(t *testing.T) {
 	require.NoError(t, err)
 
 	setting.AcmeEABKID, setting.AcmeEABHMAC = keyID, "b10lLJs8l1GPIzsLP0s6pMt8O0XVGnfTaCeROxQM0BIt2XrJMDHJZBM5NuQmQJQH"
-	_, issuer = newACMEConfig(false, false, 0, 0)
+	_, issuer, _ = newACMEConfig(false, false, 0, 0)
 	assert.Empty(t, issuer.TestCA)
 	_, err = issuer.Issue(t.Context(), csr)
 	assert.ErrorContains(t, err, "external account binding JWS verification error")
 
 	setting.AcmeEABHMAC = macKey
-	_, issuer = newACMEConfig(false, false, 0, 0)
+	_, issuer, _ = newACMEConfig(false, false, 0, 0)
 	issuer.DNS01Solver = noopDNS01Solver{}
 	_, err = issuer.Issue(t.Context(), csr)
 	assert.NoError(t, err)

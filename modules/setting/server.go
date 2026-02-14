@@ -105,6 +105,7 @@ var (
 	AcmeEABKID                 string
 	AcmeEABHMAC                string
 	AcmeCARoot                 string
+	AcmeDNSProvider            string
 	SSLMinimumVersion          string
 	SSLMaximumVersion          string
 	SSLCurvePreferences        []string
@@ -181,6 +182,7 @@ func loadServerFrom(rootCfg ConfigProvider) {
 			}
 			AcmeLiveDirectory = sec.Key("ACME_DIRECTORY").MustString("https")
 			AcmeEmail = sec.Key("ACME_EMAIL").MustString("")
+			AcmeDNSProvider = sec.Key("ACME_DNS_PROVIDER").MustString("")
 		} else {
 			CertFile = sec.Key("CERT_FILE").String()
 			KeyFile = sec.Key("KEY_FILE").String()
