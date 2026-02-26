@@ -129,6 +129,13 @@ func CommonRoutes() *web.Router {
 		r.Delete("/{version}", reqPackageAccess(perm.AccessModeWrite), tfmodule.DeleteModule)
 	}, context.UserAssignmentWeb(), context.PackageAssignment())
 
+	r.Group("/-/terraform/provider/{username}/{packagename}", func() {
+		r.Get("/versions", terraform.GetProviderVersions)
+		r.Group("/{packageversion}", func() {
+			r.Get("/download/{os}/{architecture}", terraform.GetProviderDownload)
+		})
+	}, context.UserAssignmentWeb(), context.PackageAssignment(), reqPackageAccess(perm.AccessModeRead))
+
 	// See https://docs.gitlab.com/ci/jobs/fine_grained_permissions/#terraform-state-endpoints
 	// For endpoint and permission reference
 	r.Group("/{username}/terraform/{packagename}/state/{filename}", func() {
@@ -144,6 +151,17 @@ func CommonRoutes() *web.Router {
 			r.Delete("", terraform.UnlockState)
 		}, reqPackageAccess(perm.AccessModeWrite))
 	}, context.UserAssignmentWeb(), context.PackageAssignmentForType(packages_model.TypeTerraformState), reqPackageAccess(perm.AccessModeRead))
+
+	r.Group("/{username}/terraform/provider/{packagename}/{packageversion}", func() {
+		r.Group("", func() {
+			r.Put("", terraform.UploadProvider)
+			r.Delete("", terraform.DeleteProvider)
+		}, reqPackageAccess(perm.AccessModeWrite))
+		r.Group("/{filename}", func() {
+			r.Methods("HEAD,GET", "", terraform.DownloadProviderFile)
+			// r.Delete("", terraform.DeleteProviderFile)
+		})
+	}, context.UserAssignmentWeb(), context.PackageAssignmentForType(packages_model.TypeTfProv), reqPackageAccess(perm.AccessModeRead))
 
 	r.Group("/{username}", func() {
 		r.Group("/alpine", func() {
@@ -582,6 +600,31 @@ func ContainerRoutes() *web.Router {
 			g.MatchPath("DELETE", `/<image:*>/manifests/<reference>`, container.VerifyImageName, reqPackageAccess(perm.AccessModeWrite), container.DeleteManifest)
 		})
 	}, container.ReqContainerAccess, context.UserAssignmentWeb(), context.PackageAssignment(), reqPackageAccess(perm.AccessModeRead))
+
+	return r
+}
+
+// TerraformProviderRoutes provides endpoints for Terraform provider discovery and downloads.
+// Implements the Terraform provider registry protocol for listing versions and downloading providers.
+// These endpoints are mounted on a separate route group to handle provider-specific requests.
+func TerraformProviderRoutes() *web.Router {
+	r := web.NewRouter()
+
+	r.AfterRouting(context.PackageContexter())
+
+	verifyAuth(r, []auth.Method{
+		&auth.Basic{},
+		&auth.OAuth2{},
+	}, verifyAuthOptions{})
+
+	r.Group("/{username}", func() {
+		r.Group("/{packagename}", func() {
+			r.Get("/versions", terraform.GetProviderVersions)
+			r.Group("/{packageversion}", func() {
+				r.Get("/download/{os}/{architecture}", terraform.GetProviderDownload)
+			})
+		})
+	}, context.UserAssignmentWeb(), context.PackageAssignment(), reqPackageAccess(perm.AccessModeRead))
 
 	return r
 }

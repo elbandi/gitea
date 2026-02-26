@@ -55,6 +55,9 @@ var (
 	// PublicURLDetection controls how to use the HTTP request headers to detect public URL
 	PublicURLDetection string
 
+	// AppHost is the host (including optional port) parsed from AppURL
+	AppHost string
+
 	// AppSubURL represents the sub-url mounting point for gitea, parsed from "ROOT_URL"
 	// It is either "" or starts with '/' and ends without '/', such as '/{sub-path}'.
 	// This value is empty if site does not have sub-url.

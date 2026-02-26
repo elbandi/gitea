@@ -20,7 +20,7 @@ func TestValidatePackageName(t *testing.T) {
 		"a/b",
 	}
 	for _, name := range bad {
-		assert.False(t, isValidPackageName(name), "bad=%q", name)
+		assert.False(t, IsValidPackageName(name), "bad=%q", name)
 	}
 
 	good := []string{
@@ -31,6 +31,6 @@ func TestValidatePackageName(t *testing.T) {
 		"c.d+",
 	}
 	for _, name := range good {
-		assert.True(t, isValidPackageName(name), "good=%q", name)
+		assert.True(t, IsValidPackageName(name), "good=%q", name)
 	}
 }

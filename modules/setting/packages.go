@@ -43,6 +43,7 @@ var (
 		LimitSizeRubyGems        int64
 		LimitSizeSwift           int64
 		LimitSizeTerraformModule int64
+		LimitSizeTfProvider      int64
 		LimitSizeTerraformState  int64
 		LimitSizeVagrant         int64
 
@@ -94,6 +95,7 @@ func loadPackagesFrom(rootCfg ConfigProvider) (err error) {
 	Packages.LimitSizeRubyGems = mustBytes(sec, "LIMIT_SIZE_RUBYGEMS")
 	Packages.LimitSizeSwift = mustBytes(sec, "LIMIT_SIZE_SWIFT")
 	Packages.LimitSizeTerraformModule = mustBytes(sec, "LIMIT_SIZE_TERRAFORM_MODULE")
+	Packages.LimitSizeTfProvider = mustBytes(sec, "LIMIT_SIZE_TERRAFORM_PROVIDER")
 	Packages.LimitSizeTerraformState = mustBytes(sec, "LIMIT_SIZE_TERRAFORM_STATE")
 	Packages.LimitSizeVagrant = mustBytes(sec, "LIMIT_SIZE_VAGRANT")
 	Packages.DefaultRPMSignEnabled = sec.Key("DEFAULT_RPM_SIGN_ENABLED").MustBool(false)

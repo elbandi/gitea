@@ -57,6 +57,7 @@ const (
 	TypeRubyGems        Type = "rubygems"
 	TypeSwift           Type = "swift"
 	TypeTerraformModule Type = "terraform-module"
+	TypeTfProv          Type = "tf-provider"
 	TypeTerraformState  Type = "terraform"
 	TypeVagrant         Type = "vagrant"
 )
@@ -84,6 +85,7 @@ var TypeList = []Type{
 	TypeRubyGems,
 	TypeSwift,
 	TypeTerraformModule,
+	TypeTfProv,
 	TypeTerraformState,
 	TypeVagrant,
 }
@@ -135,6 +137,8 @@ func (pt Type) Name() string {
 		return "Swift"
 	case TypeTerraformModule:
 		return "Terraform Module"
+	case TypeTfProv:
+		return "Terraform Provider"
 	case TypeTerraformState:
 		return "Terraform State"
 	case TypeVagrant:
@@ -190,6 +194,8 @@ func (pt Type) SVGName() string {
 		return "gitea-swift"
 	case TypeTerraformModule:
 		return "gitea-terraform"
+	case TypeTfProv:
+		return "gitea-tf-provider"
 	case TypeTerraformState:
 		return "gitea-terraform"
 	case TypeVagrant:
