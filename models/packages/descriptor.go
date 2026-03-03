@@ -215,7 +215,7 @@ func GetPackageDescriptorWithCache(ctx context.Context, pv *PackageVersion, c *c
 		metadata = &swift.Metadata{}
 	case TypeTerraformModule:
 		metadata = &terraform_module.Metadata{}
-	case TypeTfProv:
+	case TypeTerraformProvider:
 		// terraform provider have no metadata
 	case TypeTerraformState:
 		// terraform state packages have no metadata

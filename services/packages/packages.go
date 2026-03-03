@@ -441,8 +441,8 @@ func CheckSizeQuotaExceeded(ctx context.Context, doer, owner *user_model.User, p
 		typeSpecificSize = setting.Packages.LimitSizeSwift
 	case packages_model.TypeTerraformModule:
 		typeSpecificSize = setting.Packages.LimitSizeTerraformModule
-	case packages_model.TypeTfProv:
-		typeSpecificSize = setting.Packages.LimitSizeTfProvider
+	case packages_model.TypeTerraformProvider:
+		typeSpecificSize = setting.Packages.LimitSizeTerraformProviderider
 	case packages_model.TypeTerraformState:
 		typeSpecificSize = setting.Packages.LimitSizeTerraformState
 	case packages_model.TypeVagrant:

@@ -161,7 +161,7 @@ func CommonRoutes() *web.Router {
 			r.Methods("HEAD,GET", "", terraform.DownloadProviderFile)
 			// r.Delete("", terraform.DeleteProviderFile)
 		})
-	}, context.UserAssignmentWeb(), context.PackageAssignmentForType(packages_model.TypeTfProv), reqPackageAccess(perm.AccessModeRead))
+	}, context.UserAssignmentWeb(), context.PackageAssignmentForType(packages_model.TypeTerraformProvider), reqPackageAccess(perm.AccessModeRead))
 
 	r.Group("/{username}", func() {
 		r.Group("/alpine", func() {
