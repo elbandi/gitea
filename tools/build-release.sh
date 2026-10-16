@@ -44,8 +44,9 @@ main() {
   echo "generating assets with tags=${RELEASE_TAGS}"
   "$GO" generate -tags "${RELEASE_TAGS}" ./...
   local platform="${1:-}"
+  local arch="${2:-*}"
   for target in "${RELEASE_PLATFORMS_DEFAULT[@]}"; do
-    if [[ -z "$platform" || "$target" == "$platform/"* ]]; then
+    if [[ -z "$platform" || "$target" == "$platform/"$arch ]]; then
       build "$target"
     fi
   done

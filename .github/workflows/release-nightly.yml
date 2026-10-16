@@ -59,7 +59,7 @@ jobs:
           cache: false
       - uses: ./.github/actions/node-setup
       - run: make deps-frontend deps-backend
-      - run: make release GITHUB_REF_NAME="$BRANCH"
+      - run: make frontend generate release-linux release-copy release-check GITHUB_REF_NAME="$BRANCH"
         env:
           BRANCH: ${{ matrix.branch }}
       # clean branch name to get the folder name in the object storage

@@ -523,7 +523,7 @@ release-windows: | $(DIST_DIRS)
 
 .PHONY: release-linux
 release-linux: | $(DIST_DIRS)
-	@$(RELEASE_ENV) ./tools/build-release.sh linux
+	@$(RELEASE_ENV) ./tools/build-release.sh linux amd64
 
 .PHONY: release-darwin
 release-darwin: | $(DIST_DIRS)
