@@ -131,7 +131,7 @@ func CommonRoutes() *web.Router {
 
 	// See https://docs.gitlab.com/ci/jobs/fine_grained_permissions/#terraform-state-endpoints
 	// For endpoint and permission reference
-	r.Group("/{username}/terraform/state/{name}", func() {
+	r.Group("/{username}/terraform/{packagename}/state/{filename}", func() {
 		r.Get("", terraform.GetTerraformState)
 		r.Get("/versions/{serial}", terraform.GetTerraformStateBySerial)
 		r.Group("", func() {

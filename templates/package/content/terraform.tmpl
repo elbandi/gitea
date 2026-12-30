@@ -1,4 +1,6 @@
 {{if eq .PackageDescriptor.Package.Type "terraform"}}
+	{{$packageName := index (StringUtils.Cut .PackageDescriptor.Package.Name "/") 0}}
+	{{$fileName := index (StringUtils.Cut .PackageDescriptor.Package.Name "/") 1}}
 	<h4 class="ui top attached header">{{ctx.Locale.Tr "packages.installation"}}</h4>
 	<div class="ui attached segment">
 		<div class="ui form">
@@ -6,9 +8,9 @@
 				<label>{{svg "octicon-code"}} {{ctx.Locale.Tr "packages.terraform.install"}}</label>
 				<div class="markup"><pre class="code-block"><code>terraform {
 	backend "http" {
-		address = "{{ctx.AppFullLink}}/api/packages/{{$.PackageDescriptor.Owner.Name}}/terraform/state/{{$.PackageDescriptor.Package.Name}}"
-		lock_address = "{{ctx.AppFullLink}}/api/packages/{{$.PackageDescriptor.Owner.Name}}/terraform/state/{{$.PackageDescriptor.Package.Name}}/lock"
-		unlock_address = "{{ctx.AppFullLink}}/api/packages/{{$.PackageDescriptor.Owner.Name}}/terraform/state/{{$.PackageDescriptor.Package.Name}}/lock"
+		address = "{{ctx.AppFullLink}}/api/packages/{{$.PackageDescriptor.Owner.Name}}/terraform/{{$packageName}}/state/{{$fileName}}"
+		lock_address = "{{ctx.AppFullLink}}/api/packages/{{$.PackageDescriptor.Owner.Name}}/terraform/{{$packageName}}/state/{{$fileName}}/lock"
+		unlock_address = "{{ctx.AppFullLink}}/api/packages/{{$.PackageDescriptor.Owner.Name}}/terraform/{{$packageName}}/state/{{$fileName}}/lock"
 		lock_method = "POST"
 		unlock_method = "DELETE"
 	}
