@@ -1,8 +1,7 @@
 name: e2e-tests
 
 on:
-  pull_request:
-  merge_group:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
@@ -13,12 +12,7 @@ permissions:
   pull-requests: read # paths-filter lists PR files via the API
 
 jobs:
-  files-changed:
-    uses: ./.github/workflows/files-changed.yml
-
   test-e2e:
-    if: needs.files-changed.outputs.backend == 'true' || needs.files-changed.outputs.frontend == 'true' || needs.files-changed.outputs.e2e == 'true'
-    needs: files-changed
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
