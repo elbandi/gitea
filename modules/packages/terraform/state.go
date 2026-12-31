@@ -4,11 +4,54 @@
 package terraform
 
 import (
+	"errors"
 	"io"
+	"regexp"
+	"strings"
+	"sync"
+	"unicode"
 
 	"gitea.dev/modules/jsonlimit"
 	"gitea.dev/modules/util"
 )
+
+var (
+	ErrInvalidName     = errors.New("terraform name is invalid")
+	ErrInvalidFilename = errors.New("terraform state name is invalid")
+)
+
+var globalVars = sync.OnceValue(func() (ret struct {
+	nameRe *regexp.Regexp
+	fileRe *regexp.Regexp
+},
+) {
+	ret.nameRe = regexp.MustCompile(`\A[-_+.\w]+\z`)
+	ret.fileRe = regexp.MustCompile(`\A[-_+=:;.()\[\]{}~!@#$%^& \w]+\z`)
+	return ret
+})
+
+func isValidPackageName(packageName string) bool {
+	if len(packageName) == 1 && !unicode.IsLetter(rune(packageName[0])) && !unicode.IsNumber(rune(packageName[0])) {
+		return false
+	}
+	return globalVars().nameRe.MatchString(packageName) && packageName != ".."
+}
+
+func isValidFileName(filename string) bool {
+	return globalVars().fileRe.MatchString(filename) &&
+		strings.TrimSpace(filename) == filename &&
+		filename != "." && filename != ".."
+}
+
+func ValidateAddress(name, filename string) error {
+	if !isValidPackageName(name) {
+		return ErrInvalidName
+	}
+	if !isValidFileName(filename) {
+		return ErrInvalidFilename
+	}
+	return nil
+}
 
 // Note: this is a subset of the Terraform state file format as the full one has two forms.
 // If needed, it can be expanded in the future.

@@ -9,11 +9,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"regexp"
 	"strconv"
 	"strings"
-	"sync"
-	"unicode"
 
 	packages_model "gitea.dev/models/packages"
 	"gitea.dev/modules/globallock"
@@ -26,10 +23,6 @@ import (
 	packages_service "gitea.dev/services/packages"
 )
 
-var packageNameRegex = sync.OnceValue(func() *regexp.Regexp {
-	return regexp.MustCompile(`\A[-_+.\w]+\z`)
-})
-
 const (
 	stateFilename = "tfstate"
 )
@@ -39,9 +32,22 @@ func apiError(ctx *context.Context, status int, obj any) {
 	ctx.PlainText(status, message)
 }
 
+func packageName(ctx *context.Context) (string, error) {
+	name, filename := ctx.PathParam("packagename"), ctx.PathParam("filename")
+	if err := terraform_module.ValidateAddress(name, filename); err != nil {
+		return "", err
+	}
+	return name + "/" + filename, nil
+}
+
 // GetTerraformState serves the latest version of the state
 func GetTerraformState(ctx *context.Context) {
-	stateName := ctx.PathParam("name")
+	stateName, err := packageName(ctx)
+	if err != nil {
+		apiError(ctx, http.StatusBadRequest, err)
+		return
+	}
+
 	pv, err := getLatestVersion(ctx, stateName)
 	if errors.Is(err, packages_model.ErrPackageNotExist) {
 		apiError(ctx, http.StatusNotFound, nil)
@@ -55,7 +61,12 @@ func GetTerraformState(ctx *context.Context) {
 
 // GetTerraformStateBySerial serves a specific version of terraform state.
 func GetTerraformStateBySerial(ctx *context.Context) {
-	streamState(ctx, ctx.PathParam("name"), ctx.PathParam("serial"))
+	stateName, err := packageName(ctx)
+	if err != nil {
+		apiError(ctx, http.StatusBadRequest, err)
+		return
+	}
+	streamState(ctx, stateName, ctx.PathParam("serial"))
 }
 
 // streamState serves the terraform state file
@@ -81,21 +92,14 @@ func streamState(ctx *context.Context, name, serial string) {
 	helper.ServePackageFile(ctx, s, u, pf)
 }
 
-func isValidPackageName(packageName string) bool {
-	if len(packageName) == 1 && !unicode.IsLetter(rune(packageName[0])) && !unicode.IsNumber(rune(packageName[0])) {
-		return false
-	}
-	return packageNameRegex().MatchString(packageName) && packageName != ".."
-}
-
 // UploadState uploads the specific terraform package.
 func UploadState(ctx *context.Context) {
-	packageName := ctx.PathParam("name")
-
-	if !isValidPackageName(packageName) {
-		apiError(ctx, http.StatusBadRequest, errors.New("invalid package name"))
+	packageName, err := packageName(ctx)
+	if err != nil {
+		apiError(ctx, http.StatusBadRequest, err)
 		return
 	}
+
 	lockKey := getLockKey(ctx)
 	release, err := globallock.Lock(ctx, lockKey)
 	if err != nil {
@@ -198,6 +202,11 @@ func UploadState(ctx *context.Context) {
 
 // DeleteStateBySerial deletes the specific serial of a terraform package as long as it's not the latest one.
 func DeleteStateBySerial(ctx *context.Context) {
+	packageName, err := packageName(ctx)
+	if err != nil {
+		apiError(ctx, http.StatusBadRequest, err)
+		return
+	}
 	lockKey := getLockKey(ctx)
 	release, err := globallock.Lock(ctx, lockKey)
 	if err != nil {
@@ -207,7 +216,7 @@ func DeleteStateBySerial(ctx *context.Context) {
 	defer release()
 
 	serial := ctx.PathParam("serial")
-	pv, err := packages_model.GetVersionByNameAndVersion(ctx, ctx.Package.Owner.ID, packages_model.TypeTerraformState, ctx.PathParam("name"), serial)
+	pv, err := packages_model.GetVersionByNameAndVersion(ctx, ctx.Package.Owner.ID, packages_model.TypeTerraformState, packageName, serial)
 	if errors.Is(err, packages_model.ErrPackageNotExist) {
 		apiError(ctx, http.StatusNotFound, err)
 		return
@@ -216,7 +225,7 @@ func DeleteStateBySerial(ctx *context.Context) {
 		return
 	}
 
-	pvLatest, err := getLatestVersion(ctx, ctx.PathParam("name"))
+	pvLatest, err := getLatestVersion(ctx, packageName)
 	if errors.Is(err, packages_model.ErrPackageNotExist) {
 		apiError(ctx, http.StatusNotFound, err)
 		return
@@ -240,7 +249,11 @@ func DeleteStateBySerial(ctx *context.Context) {
 // DeleteState deletes the specific file of a terraform package.
 // Fails if the state is locked
 func DeleteState(ctx *context.Context) {
-	packageName := ctx.PathParam("name")
+	packageName, err := packageName(ctx)
+	if err != nil {
+		apiError(ctx, http.StatusBadRequest, err)
+		return
+	}
 
 	lockKey := getLockKey(ctx)
 	release, err := globallock.Lock(ctx, lockKey)
@@ -282,14 +295,14 @@ func DeleteState(ctx *context.Context) {
 // Internally, it adds a property to the package with the lock information
 // Caveat being that it allocates a package if one doesn't exist to attach the property
 func LockState(ctx *context.Context) {
-	packageName := ctx.PathParam("name")
-	if !isValidPackageName(packageName) {
-		apiError(ctx, http.StatusBadRequest, errors.New("invalid package name"))
+	packageName, err := packageName(ctx)
+	if err != nil {
+		apiError(ctx, http.StatusBadRequest, err)
 		return
 	}
 
 	var reqLockInfo *terraform_module.LockInfo
-	reqLockInfo, err := terraform_module.ParseLockInfo(ctx.Req.Body)
+	reqLockInfo, err = terraform_module.ParseLockInfo(ctx.Req.Body)
 	if err != nil {
 		apiError(ctx, http.StatusBadRequest, err)
 		return
@@ -346,9 +359,9 @@ func LockState(ctx *context.Context) {
 // UnlockState unlock the specific terraform state.
 // Internally, it clears the package property
 func UnlockState(ctx *context.Context) {
-	packageName := ctx.PathParam("name")
-	if !isValidPackageName(packageName) {
-		apiError(ctx, http.StatusBadRequest, errors.New("invalid package name"))
+	packageName, err := packageName(ctx)
+	if err != nil {
+		apiError(ctx, http.StatusBadRequest, err)
 		return
 	}
 
@@ -425,5 +438,5 @@ func getLatestVersion(ctx *context.Context, packageName string) (*packages_model
 }
 
 func getLockKey(ctx *context.Context) string {
-	return fmt.Sprintf("terraform_lock_%d_%s", ctx.Package.Owner.ID, strings.ToLower(ctx.PathParam("name")))
+	return fmt.Sprintf("terraform_lock_%d_%s_%s", ctx.Package.Owner.ID, strings.ToLower(ctx.PathParam("packagename")), strings.ToLower(ctx.PathParam("filename")))
 }
