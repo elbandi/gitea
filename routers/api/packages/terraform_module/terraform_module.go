@@ -66,7 +66,10 @@ func HasValidArchiveSignature(ctx *context.Context) bool {
 }
 
 func ServiceDiscovery(ctx *context.Context) {
-	ctx.JSON(http.StatusOK, map[string]string{"modules.v1": setting.AppSubURL + "/api/packages/-/terraform/modules/"})
+	ctx.JSON(http.StatusOK, map[string]string{
+		"modules.v1":   setting.AppSubURL + "/api/packages/-/terraform/modules/",
+		"providers.v1": setting.AppSubURL + "/api/packages/-/terraform/provider/",
+	})
 }
 
 func ListVersions(ctx *context.Context) {

@@ -30,7 +30,7 @@ var globalVars = sync.OnceValue(func() (ret struct {
 	return ret
 })
 
-func isValidPackageName(packageName string) bool {
+func IsValidPackageName(packageName string) bool {
 	if len(packageName) == 1 && !unicode.IsLetter(rune(packageName[0])) && !unicode.IsNumber(rune(packageName[0])) {
 		return false
 	}
@@ -44,7 +44,7 @@ func isValidFileName(filename string) bool {
 }
 
 func ValidateAddress(name, filename string) error {
-	if !isValidPackageName(name) {
+	if !IsValidPackageName(name) {
 		return ErrInvalidName
 	}
 	if !isValidFileName(filename) {
