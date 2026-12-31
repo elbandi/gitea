@@ -1,6 +1,7 @@
 name: release-tag-version
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - "v[0-9]*-*"
@@ -52,6 +53,7 @@ jobs:
         with:
           args: --tag ${{ github.ref_name }} ${{ steps.range.outputs.range }}
       - name: create github release
+        if: github.ref_type == 'tag'
         env:
           GH_CLI_VERSION: 2.108.0 # renovate: datasource=github-releases depName=cli/cli extractVersion=^v(?<version>.+)$
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
